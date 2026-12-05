@@ -34,6 +34,11 @@ def clean(text):
     return text.strip().lower()
 
 
+def shorten(text, limit=300):  # pragma: no cover
+    """Cut long text so it fits on the screen."""
+    return text if len(text) <= limit else text[:limit] + " ..."
+
+
 def is_text_list(value):
     """Return True if value is a list that holds only text."""
     return isinstance(value, list) and all(isinstance(item, str) for item in value)
@@ -197,9 +202,12 @@ def main(): # pragma: no cover
             # Wait up to half a second so Control and C can stop the program on Windows.
             if socket.poll(500) == 0:
                 continue
-            reply = reply_for_message(socket.recv_string())
+            message = socket.recv_string()
+            print("REQUEST  received: " + shorten(message))
+            reply = reply_for_message(message)
             socket.send_string(json.dumps(reply))
-            print("Sent a reply: " + describe_reply(reply))
+            print("RESPONSE sent:     " + shorten(json.dumps(reply)))
+            print()
     except KeyboardInterrupt:
         print("Data Importer microservice stopped.")
     finally:
